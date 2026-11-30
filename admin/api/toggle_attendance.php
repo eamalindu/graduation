@@ -5,6 +5,7 @@ header('Content-Type: application/json');
 
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../services/attendance_notifications.php';
 
 requireAdminLoginApi();
 
@@ -31,18 +32,26 @@ if ($studentId <= 0 || !in_array($action, ['present', 'pending'], true)) {
 try {
     $pdo = getDbConnection();
 
-    $check = $pdo->prepare('SELECT id FROM students WHERE id = :id');
+    // Fetch everything the notifications need, plus the current status
+    $check = $pdo->prepare(
+        'SELECT id, full_name, contact, email, program, seatNo, attendance_status
+         FROM students WHERE id = :id'
+    );
     $check->execute(['id' => $studentId]);
-    if (!$check->fetch()) {
+    $student = $check->fetch();
+
+    if (!$student) {
         echo json_encode(['success' => false, 'message' => 'Student not found.']);
         exit;
     }
+
+    $wasPresent = ($student['attendance_status'] === 'present');
 
     if ($action === 'present') {
         $stmt = $pdo->prepare("UPDATE students
              SET attendance_status = 'present', attendance_time = NOW(), marked_by = :marked_by
              WHERE id = :id");
-        $stmt->execute(['id' => $studentId, 'marked_by' => 'admin:' . $_SESSION['admin_username'],]);
+        $stmt->execute(['id' => $studentId, 'marked_by' => 'admin:' . $_SESSION['admin_username']]);
     } else {
         $stmt = $pdo->prepare("UPDATE students
              SET attendance_status = 'pending', attendance_time = NULL, marked_by = NULL
@@ -53,8 +62,14 @@ try {
     $fetch = $pdo->prepare('SELECT id, registration_number, full_name, attendance_status, attendance_time, marked_by
          FROM students WHERE id = :id');
     $fetch->execute(['id' => $studentId]);
+    $updated = $fetch->fetch();
 
-    echo json_encode(['success' => true, 'student' => $fetch->fetch()]);
+    // Notify only on a real pending -> present transition
+    if ($action === 'present' && !$wasPresent) {
+        queueAttendanceNotifications($pdo, $student, $updated['attendance_time']);
+    }
+
+    echo json_encode(['success' => true, 'student' => $updated]);
 } catch (Throwable $e) {
     error_log('toggle_attendance error: ' . $e->getMessage());
     http_response_code(500);

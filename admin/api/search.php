@@ -19,14 +19,19 @@ try {
     $pdo = getDbConnection();
 
     $stmt = $pdo->prepare(
-        'SELECT id, registration_number, full_name, email, program, attendance_status, attendance_time, marked_by, roster_status
-         FROM students
-         WHERE registration_number LIKE :query1 OR full_name LIKE :query2
-         ORDER BY full_name
-         LIMIT 25'
+        'SELECT id, registration_number, full_name, email, program, attendance_status, attendance_time, marked_by, roster_status, seatNo
+     FROM students
+     WHERE full_name LIKE :query1
+        OR seatNo = :seatExact
+     ORDER BY (seatNo = :seatSort) DESC, full_name
+     LIMIT 25'
     );
     $likeQuery = '%' . $query . '%';
-    $stmt->execute(['query1' => $likeQuery, 'query2' => $likeQuery]);
+    $stmt->execute([
+        'query1'    => $likeQuery,
+        'seatExact' => $query,
+        'seatSort'  => $query,
+    ]);
 
     echo json_encode(['success' => true, 'results' => $stmt->fetchAll()]);
 } catch (Throwable $e) {

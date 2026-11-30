@@ -1,8 +1,8 @@
 <?php
 date_default_timezone_set('Asia/Colombo');
-if (date('Y-m-d') < '2026-12-01') {
+if (date('Y-m-d') < '2026-11-01') {
     http_response_code(200);
-    header("Location:registration.php");
+    //header("Location:registration.php");
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Coming Soon</title><style>html,body{height:100%;margin:0}body{display:flex;justify-content:center;align-items:center;overflow:hidden;background:#000}body::before{content:"";position:fixed;inset:-40px;background:url("images/img.png") center/cover no-repeat;filter:blur(40px) brightness(.8)}img{position:relative;max-width:75%;max-height:75%;object-fit:contain;border-radius: 25px}</style></head><body><img src="images/img.png" alt="Coming soon"></body></html>';
     exit;
 }
@@ -95,19 +95,19 @@ if (date('Y-m-d') < '2026-12-01') {
                 </div>
                 <p class="header__eyebrow">Graduation &middot; Attendance</p>
                 <h1 class="header__title">Graduation Ceremony 2026</h1>
-                <p class="header__subtitle">Please confirm your attendance by entering your registration number below.</p>
+                <p class="header__subtitle">Please confirm your attendance by entering your Metropolitan student registration number below.</p>
             </header>
             <main class="panel">
                 <div class="panel__inner">
 
                     <form id="search-form" class="search-form" autocomplete="off">
-                        <label for="reg-number" class="field-label">Registration Number</label>
+                        <label for="reg-number" class="field-label">Student Registration Number</label>
                         <input
                                 type="text"
                                 id="reg-number"
                                 name="registration_number"
                                 class="field-input"
-                                placeholder="2610454"
+                                placeholder="Example : 2610454"
                                 autocapitalize="characters"
                                 autocomplete="off"
                                 required
@@ -119,7 +119,7 @@ if (date('Y-m-d') < '2026-12-01') {
 
                     <div id="student-details" class="record" hidden>
                         <div class="record__row">
-                            <span class="record__label">Seat Number</span>
+                            <span class="record__label">Seat Number / Graduation Number</span>
                             <span class="record__value" id="detail-seat"></span>
                         </div>
                         <div class="record__row">

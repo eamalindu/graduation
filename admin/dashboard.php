@@ -143,7 +143,7 @@ requireAdminLogin();
                         type="text"
                         id="admin-search-input"
                         class="field-input field-input--text"
-                        placeholder="Registration number or name"
+                        placeholder="Graduation Number or Name"
                         autocomplete="off"
                 >
                 <button type="submit" class="btn btn--primary btn--inline">Search</button>

@@ -21,7 +21,7 @@ try {
     $pending = $total - $present;
     $percent = $total > 0 ? round(($present / $total) * 100, 1) : 0.0;
 
-    $recent = $pdo->query("SELECT registration_number, full_name, attendance_time
+    $recent = $pdo->query("SELECT registration_number, full_name, attendance_time,seatNo
          FROM students
          WHERE attendance_status = 'present'
          ORDER BY attendance_time DESC

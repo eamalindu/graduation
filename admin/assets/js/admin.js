@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : data.recent.map((r) => `
             <div class="recent-row">
               <div>
-                <div class="recent-row__name">${escapeHtml(r.full_name)}</div>
+                <div class="recent-row__name">${escapeHtml(r.full_name)} (Graduation No: ${escapeHtml(r.seatNo)})</div>
                 <div class="recent-row__reg">${escapeHtml(r.registration_number)}</div>
               </div>
               <div class="recent-row__time">${formatDateTime(r.attendance_time)}</div>
@@ -137,8 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return `
         <div class="result-row" data-id="${s.id}">
           <div class="result-row__info">
-            <div class="result-row__name">${escapeHtml(s.full_name)} ${badge}</div>
-            <div class="result-row__reg">${escapeHtml(s.registration_number)}</div>
+            <div class="result-row__name">${escapeHtml(s.full_name)} ${badge} (Graduation No: ${escapeHtml(s.seatNo)})</div>
+            <div class="result-row__reg">${escapeHtml(s.registration_number)} - ${escapeHtml(s.program)}</div>
             ${meta}
           </div>
           <button
@@ -179,6 +179,17 @@ document.addEventListener('DOMContentLoaded', () => {
     searchResults.addEventListener('click', async (e) => {
         const btn = e.target.closest('.btn-toggle');
         if (!btn) return;
+
+        let confirmMessage = '';
+        if (btn.dataset.action === 'present') {
+            confirmMessage = 'Are you sure you want to mark this student as present?';
+        } else if (btn.dataset.action === 'pending') {
+            confirmMessage = 'Are you sure you want to revert this student to pending?';
+        }
+
+        if (confirmMessage && !window.confirm(confirmMessage)) {
+            return;
+        }
 
         hideMessage();
         const originalLabel = btn.textContent;
